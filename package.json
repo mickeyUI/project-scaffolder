@@ -1,0 +1,16 @@
+{
+  "name": "testpackage",
+  "version": "1.0.0",
+  "description": "returns test",
+  "license": "ISC",
+  "author": "mickey",
+  "type": "module",
+  "main": "index.js",
+  "bin": "bin/cli.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "commander": "^15.0.0"
+  }
+}
