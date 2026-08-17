@@ -19,6 +19,10 @@ const editExtensions = [
   ".json",
   ".html",
 ];
+function fail(message) {
+  console.error(message);
+  process.exit(0);
+}
 const temple = async (pathToT) => {
   const content = await fs.readFile(pathToT, "utf-8");
   const replaced = await content.replaceAll("{{token}}", "Mickey");
@@ -65,26 +69,18 @@ program
       console.error("invalid project name. try another one");
       process.exit(1);
     }
-    if (!options.template) {
-      console.error("you have to provide a template");
-      process.exit(1);
-    }
-    if (options.template && !validTemplates.includes(options.template)) {
-      console.error(chalk.red("invalid template"));
-      process.exit(1);
-    }
-    if (database && !validDatabase.includes(database)) {
-      console.error("invalid database");
-      process.exit(1);
-    }
-    const templatesDir = String.raw`.\ackage\templates`;
+    if (!options.template) fail("you have to provide a template");
+    if (options.template && !validTemplates.includes(options.template))
+      fail("invalid template");
+    if (database && !validDatabase.includes(database)) fail("invalid database");
+
+    const templatesDir = String.raw`.\package\templates`;
     const template = path.join(templatesDir, options.template);
     const currentDir = path.join(process.cwd(), projectname);
     const currentLstDirs = await fs.readdir(process.cwd());
-    if (currentLstDirs.includes(projectname)) {
-      console.error(`project ${projectname} aleady exists`);
-      process.exit(1);
-    }
+
+    if (currentLstDirs.includes(projectname))
+      fail(`project ${projectname} aleady exists`);
 
     const spinner = ora("generating project ......").start();
     try {
@@ -95,9 +91,8 @@ program
       spinner.succeed(chalk.green("project generated"));
     } catch (err) {
       spinner.fail(chalk.red("Failed to generate project."));
-      console.error(err.message);
       await fs.rm(currentDir, { recursive: true, force: true });
-      process.exit(1);
+      fail(err.message);
     }
   });
 program.parse();
